@@ -20,51 +20,108 @@
       border-radius: 50%;
       background: #1e293b;
       border: 4px solid var(--border-dark);
-      transition: all 0.3s;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 60px;
       box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+      position: relative;
     }
     
     body.light .light-display {
       border-color: var(--border-light);
     }
     
+    /* SVG Icon */
+    .flashlight-icon {
+      width: 80px;
+      height: 80px;
+      transition: all 0.4s;
+      filter: drop-shadow(0 0 0px transparent);
+    }
+    
+    .flashlight-icon .bulb {
+      fill: #475569;
+      transition: all 0.4s;
+    }
+    
+    .flashlight-icon .rays {
+      stroke: transparent;
+      stroke-width: 3;
+      stroke-linecap: round;
+      opacity: 0;
+      transition: all 0.4s;
+    }
+    
+    .flashlight-icon .handle {
+      fill: #334155;
+    }
+    
+    /* الحالة شاعلة */
     .light-display.on {
-      background: radial-gradient(circle, #fff 0%, #fef08a 50%, #fbbf24 100%);
-      box-shadow: 0 0 100px #fbbf24, 0 0 50px #fbbf24, inset 0 0 30px rgba(251,191,36,0.5);
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.2) 0%, rgba(251, 191, 36, 0.1) 50%, #1e293b 100%);
+      box-shadow: 0 0 100px rgba(251, 191, 36, 0.4), 0 0 50px rgba(251, 191, 36, 0.3), inset 0 0 30px rgba(251,191,36,0.2);
       border-color: #fbbf24;
     }
     
-    .light-display.sos {
-      animation: sos-blink 1.8s infinite;
+    .light-display.on .flashlight-icon {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.8));
     }
     
-    .light-display.strobo {
-      animation: strobo-blink 0.1s infinite;
+    .light-display.on .bulb {
+      fill: #fef08a;
+      filter: drop-shadow(0 0 10px #fbbf24);
     }
     
-    @keyframes sos-blink {
+    .light-display.on .rays {
+      stroke: #fbbf24;
+      opacity: 1;
+      animation: rays-pulse 1.5s ease-in-out infinite;
+    }
+    
+    .light-display.on .handle {
+      fill: #fbbf24;
+    }
+    
+    @keyframes rays-pulse {
+      0%, 100% { 
+        opacity: 1;
+        stroke-width: 3;
+      }
+      50% { 
+        opacity: 0.5;
+        stroke-width: 2;
+      }
+    }
+    
+    /* SOS Animation */
+    .light-display.sos .rays {
+      animation: sos-rays 1.8s infinite;
+    }
+    
+    @keyframes sos-rays {
       0%, 24%, 30%, 54%, 60%, 84% { 
-        background: radial-gradient(circle, #fff 0%, #fef08a 50%, #fbbf24 100%);
-        box-shadow: 0 0 100px #fbbf24;
+        opacity: 1;
+        stroke: #fbbf24;
       }
       25%, 29%, 55%, 59%, 85%, 100% { 
-        background: #1e293b;
-        box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+        opacity: 0;
       }
     }
     
-    @keyframes strobo-blink {
+    /* Strobo Animation */
+    .light-display.strobo .rays {
+      animation: strobo-rays 0.1s infinite;
+    }
+    
+    @keyframes strobo-rays {
       0%, 49% { 
-        background: radial-gradient(circle, #fff 0%, #fef08a 50%, #fbbf24 100%);
-        box-shadow: 0 0 100px #fbbf24;
+        opacity: 1;
+        stroke: #fbbf24;
       }
       50%, 100% { 
-        background: #1e293b;
-        box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+        opacity: 0;
       }
     }
     
@@ -85,18 +142,12 @@
       color: var(--text-dark);
       cursor: pointer;
       transition: all 0.3s;
-      backdrop-filter: blur(10px);
     }
     
     body.light .btn {
       background: var(--card-light);
       color: var(--text-light);
       border: 1px solid var(--border-light);
-    }
-    
-    .btn:hover {
-      border-color: var(--primary);
-      transform: translateY(-2px);
     }
     
     .btn-primary {
@@ -109,80 +160,59 @@
     .btn.active {
       background: #fbbf24;
       color: #0f172a;
-      border-color: #fbbf24;
     }
     
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    
-    .brightness-control {
-      margin-top: 16px;
+    .status-box {
+      margin: 12px 0;
       padding: 12px;
-      background: var(--card-dark);
-      border: 1px solid var(--border-dark);
-      border-radius: 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.6;
+      display: none;
     }
     
-    body.light .brightness-control {
-      background: var(--card-light);
-      border: 1px solid var(--border-light);
-    }
-    
-    .brightness-control label {
+    .status-box.show {
       display: block;
-      font-size: 12px;
-      margin-bottom: 8px;
-      opacity: 0.8;
     }
     
-    input[type="range"] {
-      width: 100%;
-      height: 6px;
-      border-radius: 3px;
-      background: var(--border-dark);
-      outline: none;
-      -webkit-appearance: none;
+    .status-box.error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
     }
     
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--primary);
-      cursor: pointer;
+    .status-box.success {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
     }
     
-    .warning {
-      margin-top: 16px;
-      padding: 10px;
+    .status-box.warning {
       background: rgba(251, 191, 36, 0.1);
       border: 1px solid rgba(251, 191, 36, 0.3);
-      border-radius: 8px;
-      font-size: 10px;
-      line-height: 1.5;
+      color: #fde047;
+    }
+    
+    .screen-flash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: white;
+      z-index: 9999;
+      display: none;
+      pointer-events: none;
+    }
+    
+    .screen-flash.active {
+      display: block;
     }
     
     .back-btn {
       margin-bottom: 12px;
       font-size: 12px;
       padding: 8px 12px;
-    }
-    
-    .status {
-      margin-top: 12px;
-      padding: 8px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 8px;
-      font-size: 11px;
-      display: none;
-    }
-    
-    .status.show {
-      display: block;
     }
     
     #video-preview {
@@ -192,6 +222,7 @@
 </head>
 <body>
   <div class="bg-gradient"></div>
+  <div class="screen-flash" id="screen-flash"></div>
   <div class="app-container">
     <header class="glass-header">
       <button class="back-btn" onclick="location.href='../index.html'">← رجوع</button>
@@ -200,25 +231,36 @@
     </header>
 
     <div class="flashlight-container">
-      <video id="video-preview" playsinline></video>
+      <video id="video-preview" playsinline muted></video>
       
-      <div class="light-display" id="light-display">💡</div>
+      <div class="light-display" id="light-display">
+        <!-- أيقونة SVG متطورة -->
+        <svg class="flashlight-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <!-- الأشعة -->
+          <g class="rays">
+            <line x1="50" y1="5" x2="50" y2="15"/>
+            <line x1="50" y1="85" x2="50" y2="95"/>
+            <line x1="5" y1="50" x2="15" y2="50"/>
+            <line x1="85" y1="50" x2="95" y2="50"/>
+            <line x1="18" y1="18" x2="25" y2="25"/>
+            <line x1="75" y1="75" x2="82" y2="82"/>
+            <line x1="82" y1="18" x2="75" y2="25"/>
+            <line x1="18" y1="82" x2="25" y2="75"/>
+          </g>
+          <!-- اللمبة -->
+          <circle class="bulb" cx="50" cy="40" r="18"/>
+          <!-- اليد -->
+          <rect class="handle" x="42" y="58" width="16" height="25" rx="3"/>
+          <rect class="handle" x="40" y="55" width="20" height="6" rx="2"/>
+        </svg>
+      </div>
       
-      <div class="status" id="status"></div>
+      <div class="status-box" id="status-box"></div>
       
       <div class="controls">
         <button class="btn btn-primary" id="toggle-btn">تشغيل المصباح</button>
-        <button class="btn" id="sos-btn" disabled>🆘 SOS</button>
-        <button class="btn" id="strobo-btn" disabled>⚡ Strobo</button>
-      </div>
-      
-      <div class="brightness-control">
-        <label>السطوع: <span id="brightness-value">100%</span></label>
-        <input type="range" id="brightness" min="10" max="100" value="100">
-      </div>
-      
-      <div class="warning">
-        ⚠️ تنبيه: Strobo ممكن يسبب نوبات صرع للناس الحساسة للضوء. استعمل بحذر.
+        <button class="btn" id="sos-btn">🆘 SOS</button>
+        <button class="btn" id="strobo-btn">⚡ Strobo</button>
       </div>
     </div>
   </div>
@@ -228,19 +270,18 @@
     const toggleBtn = document.getElementById('toggle-btn');
     const sosBtn = document.getElementById('sos-btn');
     const stroboBtn = document.getElementById('strobo-btn');
-    const brightnessSlider = document.getElementById('brightness');
-    const brightnessValue = document.getElementById('brightness-value');
     const themeToggle = document.getElementById('theme-toggle');
-    const statusDiv = document.getElementById('status');
+    const statusBox = document.getElementById('status-box');
     const video = document.getElementById('video-preview');
+    const screenFlash = document.getElementById('screen-flash');
     
     let isOn = false;
     let currentMode = 'normal';
     let stream = null;
     let track = null;
+    let torchSupported = false;
     let sosInterval = null;
     let stroboInterval = null;
-    let screenWakeLock = null;
 
     // Theme
     const savedTheme = localStorage.getItem('theme');
@@ -256,82 +297,77 @@
       localStorage.setItem('theme', isLight ? 'light' : 'dark');
     };
 
-    // Show Status
-    function showStatus(msg, isError = false) {
-      statusDiv.textContent = msg;
-      statusDiv.classList.add('show');
-      statusDiv.style.background = isError ? 'rgba(239, 68, 68, 0.1)' : 'rgba(56, 189, 248, 0.1)';
-      statusDiv.style.borderColor = isError ? 'rgba(239, 68, 68, 0.3)' : 'rgba(56, 189, 248, 0.3)';
-      setTimeout(() => statusDiv.classList.remove('show'), 3000);
+    function showStatus(msg, type = 'warning') {
+      statusBox.textContent = msg;
+      statusBox.className = `status-box show ${type}`;
     }
 
-    // Flashlight Control - مصلح
+    // Check Torch Support
+    async function checkTorchSupport() {
+      try {
+        const testStream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: { exact: 'environment' } } 
+        });
+        const testTrack = testStream.getVideoTracks()[0];
+        const caps = testTrack.getCapabilities();
+        testTrack.stop();
+        
+        if (caps.torch) {
+          torchSupported = true;
+          showStatus('✅ فلاش الجهاز مدعوم', 'success');
+          return true;
+        }
+      } catch (e) {}
+      
+      torchSupported = false;
+      showStatus('⚠️ غادي نستعملو فلاش الشاشة', 'warning');
+      return false;
+    }
+
     async function toggleFlashlight(mode = 'normal') {
       if (isOn && currentMode === mode) {
         await stopFlashlight();
         return;
       }
       
-      // Stop previous mode
       if (isOn) await stopFlashlight();
       
-      try {
-        showStatus('جاري تشغيل الكاميرا...');
-        
-        // 1. افتح الكاميرا الأول
-        stream = await navigator.mediaDevices.getUserMedia({ 
-          video: { 
-            facingMode: { exact: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          } 
-        });
-        
-        // 2. شغل الفيديو
-        video.srcObject = stream;
-        await video.play();
-        
-        // 3. خود التراك
-        track = stream.getVideoTracks()[0];
-        
-        // 4. تأكد من دعم الفلاش
-        const capabilities = track.getCapabilities();
-        if (!capabilities.torch) {
-          throw new Error('الفلاش ما مدعومش فهذا الجهاز');
-        }
-        
-        // 5. شعل الفلاش
-        await track.applyConstraints({
-          advanced: [{ torch: true }]
-        });
-        
-        isOn = true;
-        currentMode = mode;
-        updateUI();
-        keepScreenAwake();
-        
-        // Enable buttons
-        sosBtn.disabled = false;
-        stroboBtn.disabled = false;
-        
-        showStatus('✅ الفلاش شاعل');
-        
-        // Start mode
-        if (mode === 'sos') {
-          startSOS();
-        } else if (mode === 'strobo') {
-          startStrobo();
-        }
-        
-      } catch (err) {
-        console.error('Flashlight error:', err);
-        showStatus('❌ ' + (err.message || 'ما قدرناش نشعلو الفلاش'), true);
-        stopFlashlight();
+      if (torchSupported) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: { exact: 'environment' } } 
+          });
+          
+          video.srcObject = stream;
+          await video.play();
+          
+          track = stream.getVideoTracks()[0];
+          await track.applyConstraints({ advanced: [{ torch: true }] });
+          
+          isOn = true;
+          currentMode = mode;
+          updateUI();
+          showStatus('✅ فلاش الجهاز شاعل', 'success');
+          
+          if (mode === 'sos') startSOS();
+          else if (mode === 'strobo') startStrobo();
+          
+          return;
+        } catch (err) {}
       }
+      
+      // Fallback: Screen Flash
+      isOn = true;
+      currentMode = mode;
+      updateUI();
+      screenFlash.classList.add('active');
+      showStatus('✅ فلاش الشاشة شاعل', 'success');
+      
+      if (mode === 'sos') startScreenSOS();
+      else if (mode === 'strobo') startScreenStrobo();
     }
 
     async function stopFlashlight() {
-      // Stop SOS/Strobo
       if (sosInterval) {
         clearInterval(sosInterval);
         sosInterval = null;
@@ -341,7 +377,6 @@
         stroboInterval = null;
       }
       
-      // Stop flash
       if (track) {
         try {
           await track.applyConstraints({ advanced: [{ torch: false }] });
@@ -355,14 +390,11 @@
         stream = null;
       }
       
+      screenFlash.classList.remove('active');
       video.srcObject = null;
       isOn = false;
       currentMode = 'normal';
       updateUI();
-      releaseScreenWakeLock();
-      
-      sosBtn.disabled = true;
-      stroboBtn.disabled = true;
     }
 
     function updateUI() {
@@ -376,91 +408,71 @@
         
         if (currentMode === 'normal') {
           lightDisplay.classList.add('on');
-          lightDisplay.textContent = '💡';
         } else if (currentMode === 'sos') {
           lightDisplay.classList.add('sos');
-          lightDisplay.textContent = '🆘';
           sosBtn.classList.add('active');
         } else if (currentMode === 'strobo') {
           lightDisplay.classList.add('strobo');
-          lightDisplay.textContent = '⚡';
           stroboBtn.classList.add('active');
         }
       } else {
         toggleBtn.textContent = 'تشغيل المصباح';
         toggleBtn.classList.remove('active');
-        lightDisplay.textContent = '💡';
       }
     }
 
-    // SOS Pattern: ... --- ... (3 قصار, 3 طوال, 3 قصار)
     function startSOS() {
-      const pattern = [200, 200, 200, 200, 200, 200, 600, 200, 600, 200, 600, 200, 200, 200, 200, 200, 200, 1000];
+      const pattern = [200,200,200,200,200,200,600,200,600,200,600,200,200,200,200,200,200,1000];
       let i = 0;
-      
-      const runPattern = async () => {
+      const run = async () => {
         if (!isOn || currentMode !== 'sos' || !track) return;
-        
-        const duration = pattern[i];
-        const isOn = i % 2 === 0;
-        
         try {
-          await track.applyConstraints({ advanced: [{ torch: isOn }] });
+          await track.applyConstraints({ advanced: [{ torch: i % 2 === 0 }] });
         } catch (e) {}
-        
         i = (i + 1) % pattern.length;
-        sosInterval = setTimeout(runPattern, duration);
+        sosInterval = setTimeout(run, pattern[i]);
       };
-      
-      runPattern();
+      run();
     }
 
-    // Strobo Pattern
+    function startScreenSOS() {
+      const pattern = [200,200,200,200,200,200,600,200,600,200,600,200,200,200,200,200,200,1000];
+      let i = 0;
+      const run = () => {
+        if (!isOn || currentMode !== 'sos') return;
+        screenFlash.style.opacity = i % 2 === 0 ? '1' : '0';
+        i = (i + 1) % pattern.length;
+        sosInterval = setTimeout(run, pattern[i]);
+      };
+      run();
+    }
+
     function startStrobo() {
       let on = true;
       stroboInterval = setInterval(async () => {
         if (!isOn || currentMode !== 'strobo' || !track) return;
-        
         try {
           await track.applyConstraints({ advanced: [{ torch: on }] });
           on = !on;
         } catch (e) {}
-      }, 50); // 20Hz
+      }, 50);
     }
 
-    // Brightness Control
-    brightnessSlider.oninput = (e) => {
-      const value = e.target.value;
-      brightnessValue.textContent = value + '%';
-      if (isOn) {
-        lightDisplay.style.opacity = value / 100;
-      }
-    };
-
-    // Screen Wake Lock
-    async function keepScreenAwake() {
-      try {
-        if ('wakeLock' in navigator) {
-          screenWakeLock = await navigator.wakeLock.request('screen');
-        }
-      } catch (err) {}
-    }
-    
-    async function releaseScreenWakeLock() {
-      if (screenWakeLock) {
-        try {
-          await screenWakeLock.release();
-        } catch (e) {}
-        screenWakeLock = null;
-      }
+    function startScreenStrobo() {
+      let on = true;
+      stroboInterval = setInterval(() => {
+        if (!isOn || currentMode !== 'strobo') return;
+        screenFlash.style.opacity = on ? '1' : '0';
+        on = !on;
+      }, 50);
     }
 
-    // Event Listeners
     toggleBtn.onclick = () => toggleFlashlight('normal');
     sosBtn.onclick = () => toggleFlashlight('sos');
     stroboBtn.onclick = () => toggleFlashlight('strobo');
 
-    // Cleanup
+    checkTorchSupport();
+
     window.addEventListener('beforeunload', stopFlashlight);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && isOn) stopFlashlight();
