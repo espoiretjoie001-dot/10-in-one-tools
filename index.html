@@ -5,105 +5,135 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>UtilityX - 10 Tools in 1</title>
     <meta name="description" content="10 essential tools: AR Color Paint, QR Scanner, Flashlight, Level, Compass & more. Works offline.">
-    <meta name="theme-color" content="#1a73e8">
+    <meta name="theme-color" content="#0f172a">
     
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-theme="light">
-    <header>
-        <h1 id="app-title" data-lang="app_title">UtilityX</h1>
-        <div class="header-actions">
-            <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
-            <select id="lang-switcher" aria-label="Change language">
-                <option value="en">EN</option>
-                <option value="ar">AR</option>
-                <option value="fr">FR</option>
-                <option value="es">ES</option>
-                <option value="hi">HI</option>
-            </select>
-        </div>
-    </header>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="app-container">
+        <header class="glass-header">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <h1 data-lang="app_title">UtilityX</h1>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" aria-label="Toggle dark mode">
+                    <span class="theme-icon">☀️</span>
+                </button>
+                <select id="lang-switcher" aria-label="Change language">
+                    <option value="en">EN</option>
+                    <option value="ar">AR</option>
+                    <option value="fr">FR</option>
+                    <option value="es">ES</option>
+                    <option value="hi">HI</option>
+                </select>
+            </div>
+        </header>
 
-    <main class="tools-grid">
-        <!-- Tool 1: AR Color - النجمة -->
-        <div class="tool-card" data-tool="ar-color">
-            <span class="badge">NEW</span>
-            <div class="icon">🎨</div>
-            <h3 data-lang="ar_color_title">AR Color Paint</h3>
-            <p data-lang="ar_color_desc">Try colors on your wall</p>
-        </div>
+        <main class="tools-grid">
+            <div class="tool-card featured" data-tool="ar-color">
+                <span class="badge">NEW</span>
+                <div class="icon-wrapper">
+                    <img src="icons/ar-color.png" alt="AR Color Paint" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="ar_color_title">AR Color Paint</h3>
+                <p data-lang="ar_color_desc">Try colors on your wall</p>
+            </div>
 
-        <!-- Tool 2: QR Scanner -->
-        <div class="tool-card" data-tool="qr-scanner">
-            <div class="icon">📷</div>
-            <h3 data-lang="qr_title">QR Scanner</h3>
-            <p data-lang="qr_desc">Scan & Create</p>
-        </div>
+            <div class="tool-card" data-tool="qr-scanner">
+                <div class="icon-wrapper">
+                    <img src="icons/qr-scanner.png" alt="QR Scanner" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="qr_title">QR Scanner</h3>
+                <p data-lang="qr_desc">Scan & Create</p>
+            </div>
 
-        <!-- Tool 3: Flashlight -->
-        <div class="tool-card" data-tool="flashlight">
-            <div class="icon">🔦</div>
-            <h3 data-lang="flash_title">Flashlight</h3>
-            <p data-lang="flash_desc">Normal + SOS</p>
-        </div>
+            <div class="tool-card" data-tool="flashlight">
+                <div class="icon-wrapper">
+                    <img src="icons/flashlight.png" alt="Flashlight" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="flash_title">Flashlight</h3>
+                <p data-lang="flash_desc">Normal + SOS</p>
+            </div>
 
-        <!-- Tool 4: Level -->
-        <div class="tool-card" data-tool="level">
-            <div class="icon">📐</div>
-            <h3 data-lang="level_title">Spirit Level</h3>
-            <p data-lang="level_desc">Horizontal & Vertical</p>
-        </div>
+            <div class="tool-card" data-tool="level">
+                <div class="icon-wrapper">
+                    <img src="icons/level.png" alt="Spirit Level" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="level_title">Spirit Level</h3>
+                <p data-lang="level_desc">Horizontal & Vertical</p>
+            </div>
 
-        <!-- Tool 5: Converter -->
-        <div class="tool-card" data-tool="converter">
-            <div class="icon">🔄</div>
-            <h3 data-lang="convert_title">Unit Converter</h3>
-            <p data-lang="convert_desc">Weight, Length, Temp</p>
-        </div>
+            <div class="tool-card" data-tool="converter">
+                <div class="icon-wrapper">
+                    <img src="icons/converter.png" alt="Unit Converter" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="convert_title">Unit Converter</h3>
+                <p data-lang="convert_desc">Weight, Length, Temp</p>
+            </div>
 
-        <!-- Tool 6: Notes -->
-        <div class="tool-card" data-tool="notes">
-            <div class="icon">📝</div>
-            <h3 data-lang="notes_title">Quick Notes</h3>
-            <p data-lang="notes_desc">Save ideas instantly</p>
-        </div>
+            <div class="tool-card" data-tool="notes">
+                <div class="icon-wrapper">
+                    <img src="icons/notes.png" alt="Quick Notes" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="notes_title">Quick Notes</h3>
+                <p data-lang="notes_desc">Save ideas instantly</p>
+            </div>
 
-        <!-- Tool 7: Compass -->
-        <div class="tool-card" data-tool="compass">
-            <div class="icon">🧭</div>
-            <h3 data-lang="compass_title">Compass & GPS</h3>
-            <p data-lang="compass_desc">Coordinates + Qibla</p>
-        </div>
+            <div class="tool-card" data-tool="compass">
+                <div class="icon-wrapper">
+                    <img src="icons/compass.png" alt="Compass & GPS" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="compass_title">Compass & GPS</h3>
+                <p data-lang="compass_desc">Coordinates + Qibla</p>
+            </div>
 
-        <!-- Tool 8: AR Ruler -->
-        <div class="tool-card" data-tool="ar-ruler">
-            <div class="icon">📏</div>
-            <h3 data-lang="ruler_title">AR Ruler</h3>
-            <p data-lang="ruler_desc">Measure with camera</p>
-        </div>
+            <div class="tool-card" data-tool="ar-ruler">
+                <div class="icon-wrapper">
+                    <img src="icons/ar-ruler.png" alt="AR Ruler" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="ruler_title">AR Ruler</h3>
+                <p data-lang="ruler_desc">Measure with camera</p>
+            </div>
 
-        <!-- Tool 9: Timer -->
-        <div class="tool-card" data-tool="timer">
-            <div class="icon">⏱️</div>
-            <h3 data-lang="timer_title">Timer & Stopwatch</h3>
-            <p data-lang="timer_desc">For cooking & sports</p>
-        </div>
+            <div class="tool-card" data-tool="timer">
+                <div class="icon-wrapper">
+                    <img src="icons/timer.png" alt="Timer & Stopwatch" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="timer_title">Timer & Stopwatch</h3>
+                <p data-lang="timer_desc">For cooking & sports</p>
+            </div>
 
-        <!-- Tool 10: Magnifier -->
-        <div class="tool-card" data-tool="magnifier">
-            <div class="icon">🔍</div>
-            <h3 data-lang="magnify_title">Magnifier</h3>
-            <p data-lang="magnify_desc">Zoom & Mirror</p>
-        </div>
-    </main>
-
-    <!-- مساحة الإعلانات - دابا خاوية حتى نكملو التطبيق -->
-    <div id="ad-banner" class="ad-container"></div>
+            <div class="tool-card" data-tool="magnifier">
+                <div class="icon-wrapper">
+                    <img src="icons/magnifier.png" alt="Magnifier" class="tool-icon">
+                    <div class="icon-glow"></div>
+                </div>
+                <h3 data-lang="magnify_title">Magnifier</h3>
+                <p data-lang="magnify_desc">Zoom & Mirror</p>
+            </div>
+        </main>
+    </div>
 
     <!-- JS -->
     <script src="js/app.js"></script>
