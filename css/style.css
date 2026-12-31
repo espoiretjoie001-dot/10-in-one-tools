@@ -24,6 +24,7 @@ body {
   min-height: 100vh;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   overflow-x: hidden;
+  font-size: 13px;
 }
 
 body.light {
@@ -37,20 +38,13 @@ body.light {
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
-              radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
-              radial-gradient(circle at 80% 20%, rgba(244, 63, 94, 0.1) 0%, transparent 50%);
+  background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 50%);
   z-index: -1;
-  animation: gradientShift 20s ease infinite;
-}
-
-@keyframes gradientShift {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(180deg) scale(1.2); }
 }
 
 .app-container {
-  max-width: 480px;
+  max-width: 360px;
   margin: 0 auto;
   min-height: 100vh;
   position: relative;
@@ -60,7 +54,7 @@ body.light {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 20px 16px;
+  padding: 14px 16px 12px;
   background: var(--card-dark);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -78,18 +72,18 @@ body.light .glass-header {
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .logo-icon {
-  font-size: 28px;
-  filter: drop-shadow(0 0 12px var(--primary-glow));
+  font-size: 22px;
+  filter: drop-shadow(0 0 8px var(--primary-glow));
 }
 
 .glass-header h1 {
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.3px;
   background: linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -98,7 +92,7 @@ body.light .glass-header {
 
 .header-actions {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   align-items: center;
 }
 
@@ -106,9 +100,9 @@ button, select {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-dark);
   border: 1px solid var(--border-dark);
-  border-radius: 14px;
-  padding: 10px 14px;
-  font-size: 14px;
+  border-radius: 11px;
+  padding: 7px 10px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -124,15 +118,15 @@ body.light button, body.light select {
 
 button:hover, select:hover {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow), 0 8px 24px rgba(0, 0, 0, 0.2);
-  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px var(--primary-glow);
+  transform: translateY(-1px);
 }
 
 #theme-toggle {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  font-size: 20px;
+  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -141,8 +135,8 @@ button:hover, select:hover {
 .tools-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  padding: 24px 20px 40px;
+  gap: 10px;
+  padding: 16px 14px 30px;
 }
 
 .tool-card {
@@ -150,14 +144,17 @@ button:hover, select:hover {
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--border-dark);
-  border-radius: 28px;
-  padding: 24px 16px;
+  border-radius: 18px;
+  padding: 0;
   text-align: center;
   position: relative;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: var(--shadow);
   overflow: hidden;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 body.light .tool-card {
@@ -165,81 +162,68 @@ body.light .tool-card {
   border: 1px solid var(--border-light);
 }
 
-.tool-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.tool-card:hover::before {
-  opacity: 1;
-}
-
 .tool-card:hover {
-  transform: translateY(-8px) scale(1.02);
+  transform: translateY(-4px) scale(1.02);
   border-color: rgba(56, 189, 248, 0.5);
-  box-shadow: 0 20px 60px rgba(56, 189, 248, 0.3), var(--shadow);
+  box-shadow: 0 14px 40px rgba(56, 189, 248, 0.25), var(--shadow);
 }
 
 .tool-card:active {
-  transform: translateY(-4px) scale(0.98);
+  transform: translateY(-2px) scale(0.98);
 }
 
 .tool-card.featured {
   grid-column: span 2;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  aspect-ratio: 2.2 / 1;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
 }
 
 .icon-wrapper {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 16px;
+  flex: 1;
+  width: 100%;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 8px;
 }
 
 .tool-icon {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.25));
   z-index: 2;
   position: relative;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .tool-card:hover .tool-icon {
-  transform: scale(1.1) rotate(-5deg);
+  transform: scale(1.03);
 }
 
 .icon-glow {
   position: absolute;
-  inset: -20px;
-  background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+  inset: 0;
+  background: radial-gradient(circle at center, var(--primary-glow) 0%, transparent 60%);
   opacity: 0;
   transition: opacity 0.3s;
   z-index: 1;
 }
 
 .tool-card:hover .icon-glow {
-  opacity: 1;
+  opacity: 0.5;
 }
 
 .tool-card h3 {
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin: 0;
+  padding: 0 6px 6px;
   color: var(--text-dark);
-  letter-spacing: -0.2px;
+  letter-spacing: -0.1px;
+  line-height: 1.1;
 }
 
 body.light .tool-card h3 {
@@ -247,58 +231,24 @@ body.light .tool-card h3 {
 }
 
 .tool-card p {
-  font-size: 12px;
-  color: var(--text-muted-dark);
-  line-height: 1.4;
-  font-weight: 500;
-}
-
-body.light .tool-card p {
-  color: var(--text-muted-light);
+  display: none;
 }
 
 .badge {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 6px;
+  right: 6px;
   background: var(--badge);
   color: white;
-  font-size: 10px;
+  font-size: 7.5px;
   font-weight: 800;
-  padding: 5px 12px;
-  border-radius: 12px;
-  letter-spacing: 0.8px;
-  box-shadow: 0 4px 16px rgba(244, 63, 94, 0.5);
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  padding: 2px 6px;
+  border-radius: 6px;
+  letter-spacing: 0.4px;
+  box-shadow: 0 2px 8px rgba(244, 63, 94, 0.4);
+  z-index: 10;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(0.95); }
-}
-
-@media (max-width: 380px) {
-  .tools-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .tool-card.featured {
-    grid-column: span 1;
-  }
-  .icon-wrapper {
-    width: 70px;
-    height: 70px;
-  }
-}
-
-/* RTL Support */
-[dir="rtl"] .glass-header {
-  flex-direction: row-reverse;
-}
-[dir="rtl"] .logo {
-  flex-direction: row-reverse;
-}
-[dir="rtl"] .badge {
-  right: auto;
-  left: 12px;
-}
+[dir="rtl"] .glass-header { flex-direction: row-reverse; }
+[dir="rtl"] .logo { flex-direction: row-reverse; }
+[dir="rtl"] .badge { right: auto; left: 6px; }
