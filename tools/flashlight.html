@@ -1,1 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Flashlight - UtilityX</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .flashlight-container {
+      padding: 16px;
+      max-width: 340px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    
+    .light-display {
+      width: 200px;
+      height: 200px;
+      margin: 20px auto;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 4px solid var(--border-dark);
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+    }
+    
+    body.light .light-display {
+      border-color: var(--border-light);
+    }
+    
+    .light-display.on {
+      background: radial-gradient(circle, #fff 0%, #fef08a 50%, #fbbf24 100%);
+      box-shadow: 0 0 100px #fbbf24, 0 0 50px #fbbf24, inset 0 0 30px rgba(251,191,36,0.5);
+      border-color: #fbbf24;
+    }
+    
+    .light-display.sos {
+      animation: sos-blink 1.8s infinite;
+    }
+    
+    .light-display.strobo {
+      animation: strobo-blink 0.1s infinite;
+    }
+    
+    @keyframes sos-blink {
+      0%, 24%, 30%, 54%, 60%, 84% { 
+        background: radial-gradient(circle, #fff 0%, #fef08a 50%, #fbbf24 100%);
+        box-shadow: 0 0 100px #fbbf24;
+      }
+      25%, 29%, 55%, 59%, 85%, 100% { 
+        background: #1e293b;
+        box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+      }
+    }
+    
+    @keyframes strobo-blink {
+      0%, 49% { 
+        background: radial-gradient(circle, #fff 0%, #fef08a 50%, #fbbf24 100%);
+        box-shadow: 0 0 100px #fbbf24;
+      }
+      50%, 100% { 
+        background: #1e293b;
+        box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+      }
+    }
+    
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .btn {
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid var(--border-dark);
+      background: var(--card-dark);
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+    
+    body.light .btn {
+      background: var(--card-light);
+      color: var(--text-light);
+      border: 1px solid var(--border-light);
+    }
+    
+    .btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      font-size: 16px;
+    }
+    
+    .btn.active {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #fbbf24;
+    }
+    
+    .brightness-control {
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+    }
+    
+    body.light .brightness-control {
+      background: var(--card-light);
+      border: 1px solid var(--border-light);
+    }
+    
+    .brightness-control label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 8px;
+      opacity: 0.8;
+    }
+    
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border-dark);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+    }
+    
+    .warning {
+      margin-top: 16px;
+      padding: 10px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 8px;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    
+    .back-btn {
+      margin-bottom: 12px;
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="app-container">
+    <header class="glass-header">
+      <button class="back-btn" onclick="location.href='../index.html'">← رجوع</button>
+      <h1>Flashlight</h1>
+      <button id="theme-toggle">🌙</button>
+    </header>
 
+    <div class="flashlight-container">
+      <div class="light-display" id="light-display">💡</div>
+      
+      <div class="controls">
+        <button class="btn btn-primary" id="toggle-btn">تشغيل المصباح</button>
+        <button class="btn" id="sos-btn">🆘 SOS</button>
+        <button class="btn" id="strobo-btn">⚡ Strobo</button>
+      </div>
+      
+      <div class="brightness-control">
+        <label>السطوع: <span id="brightness-value">100%</span></label>
+        <input type="range" id="brightness" min="10" max="100" value="100">
+      </div>
+      
+      <div class="warning">
+        ⚠️ تنبيه: Strobo ممكن يسبب نوبات صرع للناس الحساسة للضوء. استعمل بحذر.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lightDisplay = document.getElementById('light-display');
+    const toggleBtn = document.getElementById('toggle-btn');
+    const sosBtn = document.getElementById('sos-btn');
+    const stroboBtn = document.getElementById('strobo-btn');
+    const brightnessSlider = document.getElementById('brightness');
+    const brightnessValue = document.getElementById('brightness-value');
+    const themeToggle = document.getElementById('theme-toggle');
+    
+    let isOn = false;
+    let currentMode = 'normal'; // normal, sos, strobo
+    let track = null;
+    let screenWakeLock = null;
+
+    // Theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      themeToggle.textContent = '☀️';
+    }
+
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      themeToggle.textContent = isLight ? '☀️' : '🌙';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    };
+
+    // Flashlight Control
+    async function toggleFlashlight(mode = 'normal') {
+      if (isOn && currentMode === mode) {
+        stopFlashlight();
+        return;
+      }
+      
+      stopFlashlight();
+      
+      try {
+        // Try to use camera flash
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: 'environment' } 
+        });
+        track = stream.getVideoTracks()[0];
+        await track.applyConstraints({ advanced: [{ torch: true }] });
+        
+        isOn = true;
+        currentMode = mode;
+        updateUI();
+        keepScreenAwake();
+        
+      } catch (err) {
+        // Fallback to screen flash
+        isOn = true;
+        currentMode = mode;
+        updateUI();
+        document.body.style.background = '#ffffff';
+      }
+    }
+
+    function stopFlashlight() {
+      if (track) {
+        track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+        track.stop();
+        track = null;
+      }
+      isOn = false;
+      currentMode = 'normal';
+      updateUI();
+      document.body.style.background = '';
+      releaseScreenWakeLock();
+    }
+
+    function updateUI() {
+      lightDisplay.classList.remove('on', 'sos', 'strobo');
+      sosBtn.classList.remove('active');
+      stroboBtn.classList.remove('active');
+      
+      if (isOn) {
+        toggleBtn.textContent = 'إطفاء المصباح';
+        toggleBtn.classList.add('active');
+        
+        if (currentMode === 'normal') {
+          lightDisplay.classList.add('on');
+          lightDisplay.textContent = '💡';
+        } else if (currentMode === 'sos') {
+          lightDisplay.classList.add('sos');
+          lightDisplay.textContent = '🆘';
+          sosBtn.classList.add('active');
+        } else if (currentMode === 'strobo') {
+          lightDisplay.classList.add('strobo');
+          lightDisplay.textContent = '⚡';
+          stroboBtn.classList.add('active');
+        }
+      } else {
+        toggleBtn.textContent = 'تشغيل المصباح';
+        toggleBtn.classList.remove('active');
+        lightDisplay.textContent = '💡';
+      }
+    }
+
+    // Brightness Control
+    brightnessSlider.oninput = (e) => {
+      const value = e.target.value;
+      brightnessValue.textContent = value + '%';
+      if (isOn) {
+        lightDisplay.style.opacity = value / 100;
+      }
+    };
+
+    // Screen Wake Lock
+    async function keepScreenAwake() {
+      try {
+        if ('wakeLock' in navigator) {
+          screenWakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (err) {}
+    }
+    
+    async function releaseScreenWakeLock() {
+      if (screenWakeLock) {
+        await screenWakeLock.release();
+        screenWakeLock = null;
+      }
+    }
+
+    // Event Listeners
+    toggleBtn.onclick = () => toggleFlashlight('normal');
+    sosBtn.onclick = () => toggleFlashlight('sos');
+    stroboBtn.onclick = () => toggleFlashlight('strobo');
+
+    // Cleanup
+    window.addEventListener('beforeunload', stopFlashlight);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopFlashlight();
+    });
+  </script>
+</body>
+</html>
