@@ -112,6 +112,11 @@
       border-color: #fbbf24;
     }
     
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
     .brightness-control {
       margin-top: 16px;
       padding: 12px;
@@ -165,6 +170,24 @@
       font-size: 12px;
       padding: 8px 12px;
     }
+    
+    .status {
+      margin-top: 12px;
+      padding: 8px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      font-size: 11px;
+      display: none;
+    }
+    
+    .status.show {
+      display: block;
+    }
+    
+    #video-preview {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -177,12 +200,16 @@
     </header>
 
     <div class="flashlight-container">
+      <video id="video-preview" playsinline></video>
+      
       <div class="light-display" id="light-display">💡</div>
+      
+      <div class="status" id="status"></div>
       
       <div class="controls">
         <button class="btn btn-primary" id="toggle-btn">تشغيل المصباح</button>
-        <button class="btn" id="sos-btn">🆘 SOS</button>
-        <button class="btn" id="strobo-btn">⚡ Strobo</button>
+        <button class="btn" id="sos-btn" disabled>🆘 SOS</button>
+        <button class="btn" id="strobo-btn" disabled>⚡ Strobo</button>
       </div>
       
       <div class="brightness-control">
@@ -204,10 +231,15 @@
     const brightnessSlider = document.getElementById('brightness');
     const brightnessValue = document.getElementById('brightness-value');
     const themeToggle = document.getElementById('theme-toggle');
+    const statusDiv = document.getElementById('status');
+    const video = document.getElementById('video-preview');
     
     let isOn = false;
-    let currentMode = 'normal'; // normal, sos, strobo
+    let currentMode = 'normal';
+    let stream = null;
     let track = null;
+    let sosInterval = null;
+    let stroboInterval = null;
     let screenWakeLock = null;
 
     // Theme
@@ -224,48 +256,113 @@
       localStorage.setItem('theme', isLight ? 'light' : 'dark');
     };
 
-    // Flashlight Control
+    // Show Status
+    function showStatus(msg, isError = false) {
+      statusDiv.textContent = msg;
+      statusDiv.classList.add('show');
+      statusDiv.style.background = isError ? 'rgba(239, 68, 68, 0.1)' : 'rgba(56, 189, 248, 0.1)';
+      statusDiv.style.borderColor = isError ? 'rgba(239, 68, 68, 0.3)' : 'rgba(56, 189, 248, 0.3)';
+      setTimeout(() => statusDiv.classList.remove('show'), 3000);
+    }
+
+    // Flashlight Control - مصلح
     async function toggleFlashlight(mode = 'normal') {
       if (isOn && currentMode === mode) {
-        stopFlashlight();
+        await stopFlashlight();
         return;
       }
       
-      stopFlashlight();
+      // Stop previous mode
+      if (isOn) await stopFlashlight();
       
       try {
-        // Try to use camera flash
-        const stream = await navigator.mediaDevices.getUserMedia({ 
-          video: { facingMode: 'environment' } 
+        showStatus('جاري تشغيل الكاميرا...');
+        
+        // 1. افتح الكاميرا الأول
+        stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            facingMode: { exact: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          } 
         });
+        
+        // 2. شغل الفيديو
+        video.srcObject = stream;
+        await video.play();
+        
+        // 3. خود التراك
         track = stream.getVideoTracks()[0];
-        await track.applyConstraints({ advanced: [{ torch: true }] });
+        
+        // 4. تأكد من دعم الفلاش
+        const capabilities = track.getCapabilities();
+        if (!capabilities.torch) {
+          throw new Error('الفلاش ما مدعومش فهذا الجهاز');
+        }
+        
+        // 5. شعل الفلاش
+        await track.applyConstraints({
+          advanced: [{ torch: true }]
+        });
         
         isOn = true;
         currentMode = mode;
         updateUI();
         keepScreenAwake();
         
+        // Enable buttons
+        sosBtn.disabled = false;
+        stroboBtn.disabled = false;
+        
+        showStatus('✅ الفلاش شاعل');
+        
+        // Start mode
+        if (mode === 'sos') {
+          startSOS();
+        } else if (mode === 'strobo') {
+          startStrobo();
+        }
+        
       } catch (err) {
-        // Fallback to screen flash
-        isOn = true;
-        currentMode = mode;
-        updateUI();
-        document.body.style.background = '#ffffff';
+        console.error('Flashlight error:', err);
+        showStatus('❌ ' + (err.message || 'ما قدرناش نشعلو الفلاش'), true);
+        stopFlashlight();
       }
     }
 
-    function stopFlashlight() {
+    async function stopFlashlight() {
+      // Stop SOS/Strobo
+      if (sosInterval) {
+        clearInterval(sosInterval);
+        sosInterval = null;
+      }
+      if (stroboInterval) {
+        clearInterval(stroboInterval);
+        stroboInterval = null;
+      }
+      
+      // Stop flash
       if (track) {
-        track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
-        track.stop();
+        try {
+          await track.applyConstraints({ advanced: [{ torch: false }] });
+          track.stop();
+        } catch (e) {}
         track = null;
       }
+      
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      
+      video.srcObject = null;
       isOn = false;
       currentMode = 'normal';
       updateUI();
-      document.body.style.background = '';
       releaseScreenWakeLock();
+      
+      sosBtn.disabled = true;
+      stroboBtn.disabled = true;
     }
 
     function updateUI() {
@@ -296,6 +393,41 @@
       }
     }
 
+    // SOS Pattern: ... --- ... (3 قصار, 3 طوال, 3 قصار)
+    function startSOS() {
+      const pattern = [200, 200, 200, 200, 200, 200, 600, 200, 600, 200, 600, 200, 200, 200, 200, 200, 200, 1000];
+      let i = 0;
+      
+      const runPattern = async () => {
+        if (!isOn || currentMode !== 'sos' || !track) return;
+        
+        const duration = pattern[i];
+        const isOn = i % 2 === 0;
+        
+        try {
+          await track.applyConstraints({ advanced: [{ torch: isOn }] });
+        } catch (e) {}
+        
+        i = (i + 1) % pattern.length;
+        sosInterval = setTimeout(runPattern, duration);
+      };
+      
+      runPattern();
+    }
+
+    // Strobo Pattern
+    function startStrobo() {
+      let on = true;
+      stroboInterval = setInterval(async () => {
+        if (!isOn || currentMode !== 'strobo' || !track) return;
+        
+        try {
+          await track.applyConstraints({ advanced: [{ torch: on }] });
+          on = !on;
+        } catch (e) {}
+      }, 50); // 20Hz
+    }
+
     // Brightness Control
     brightnessSlider.oninput = (e) => {
       const value = e.target.value;
@@ -316,7 +448,9 @@
     
     async function releaseScreenWakeLock() {
       if (screenWakeLock) {
-        await screenWakeLock.release();
+        try {
+          await screenWakeLock.release();
+        } catch (e) {}
         screenWakeLock = null;
       }
     }
@@ -329,7 +463,7 @@
     // Cleanup
     window.addEventListener('beforeunload', stopFlashlight);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopFlashlight();
+      if (document.hidden && isOn) stopFlashlight();
     });
   </script>
 </body>
