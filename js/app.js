@@ -27,8 +27,8 @@ const translations = {
     notepad: 'المفكرة',
     compass: 'البوصلة',
     timer: 'المؤقت',
-    calculator: 'الحاسبة',
-    weather: 'الطقس'
+    magnifier: 'المكبرة',
+    ar_ruler: 'مسطرة AR'
   },
   en: {
     ar_color: 'AR Color Paint',
@@ -39,8 +39,8 @@ const translations = {
     notepad: 'Notepad',
     compass: 'Compass',
     timer: 'Timer',
-    calculator: 'Calculator',
-    weather: 'Weather'
+    magnifier: 'Magnifier',
+    ar_ruler: 'AR Ruler'
   },
   fr: {
     ar_color: 'Peinture AR',
@@ -51,8 +51,8 @@ const translations = {
     notepad: 'Bloc-notes',
     compass: 'Boussole',
     timer: 'Minuteur',
-    calculator: 'Calculatrice',
-    weather: 'Météo'
+    magnifier: 'Loupe',
+    ar_ruler: 'Règle AR'
   }
 };
 
