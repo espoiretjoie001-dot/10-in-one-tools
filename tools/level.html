@@ -1,1 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Level - UtilityX</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .level-container {
+      padding: 16px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    
+    .level-display {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--card-dark);
+      border: 2px solid var(--border-dark);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    
+    body.light .level-display {
+      background: var(--card-light);
+      border-color: var(--border-light);
+    }
+    
+    .bubble-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80%;
+      height: 80%;
+      transform: translate(-50%, -50%);
+      border: 3px solid rgba(56, 189, 248, 0.3);
+      border-radius: 50%;
+    }
+    
+    .bubble {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0ea5e9);
+      border: 2px solid #0284c7;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.1s ease-out;
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.6), inset 0 0 10px rgba(255,255,255,0.5);
+    }
+    
+    .bubble.perfect {
+      background: radial-gradient(circle at 30% 30%, #86efac, #22c55e);
+      border-color: #16a34a;
+      box-shadow: 0 0 30px rgba(34, 197, 94, 0.8), inset 0 0 10px rgba(255,255,255,0.5);
+      animation: pulse 0.5s ease-in-out;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.2); }
+    }
+    
+    .crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 60%;
+      height: 60%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    
+    .crosshair::before,
+    .crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(56, 189, 248, 0.4);
+    }
+    
+    .crosshair::before {
+      width: 100%;
+      height: 2px;
+      top: 50%;
+      left: 0;
+    }
+    
+    .crosshair::after {
+      width: 2px;
+      height: 100%;
+      left: 50%;
+      top: 0;
+    }
+    
+    .center-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+    }
+    
+    .angle-display {
+      text-align: center;
+      margin: 16px 0;
+    }
+    
+    .angle-value {
+      font-size: 48px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .angle-value.perfect {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .angle-label {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+    
+    .axis-display {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    
+    .axis-card {
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    
+    body.light .axis-card {
+      background: var(--card-light);
+      border-color: var(--border-light);
+    }
+    
+    .axis-label {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+    
+    .axis-value {
+      font-size: 24px;
+      font-weight: 800;
+    }
+    
+    .calibrate-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid var(--border-dark);
+      background: var(--card-dark);
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    body.light .calibrate-btn {
+      background: var(--card-light);
+      color: var(--text-light);
+      border: 1px solid var(--border-light);
+    }
+    
+    .calibrate-btn:hover {
+      border-color: var(--primary);
+    }
+    
+    .calibrate-btn.calibrated {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+    }
+    
+    .permission-prompt {
+      text-align: center;
+      padding: 20px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+    
+    .permission-prompt button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    
+    .back-btn {
+      margin-bottom: 12px;
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+    
+    .status-text {
+      text-align: center;
+      font-size: 11px;
+      margin-top: 10px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="app-container">
+    <header class="glass-header">
+      <button class="back-btn" onclick="location.href='../index.html'">← رجوع</button>
+      <h1>Level</h1>
+      <button id="theme-toggle">🌙</button>
+    </header>
 
+    <div class="level-container">
+      <div id="permission-prompt" class="permission-prompt" style="display:none">
+        <p>📱 خاصنا الصلاحية باش نستعملو الحساس</p>
+        <button id="grant-permission">موافق</button>
+      </div>
+      
+      <div class="level-display">
+        <div class="bubble-container">
+          <div class="crosshair"></div>
+          <div class="center-dot"></div>
+          <div class="bubble" id="bubble"></div>
+        </div>
+      </div>
+      
+      <div class="angle-display">
+        <div class="angle-value" id="angle-value">0.0°</div>
+        <div class="angle-label" id="angle-label">مستوي</div>
+      </div>
+      
+      <div class="axis-display">
+        <div class="axis-card">
+          <div class="axis-label">X - أفقي</div>
+          <div class="axis-value" id="x-value">0.0°</div>
+        </div>
+        <div class="axis-card">
+          <div class="axis-label">Y - عمودي</div>
+          <div class="axis-value" id="y-value">0.0°</div>
+        </div>
+      </div>
+      
+      <button class="calibrate-btn" id="calibrate-btn">⚖️ معايرة (Calibrate)</button>
+      
+      <div class="status-text" id="status-text">هز التلفون باش تبدأ</div>
+    </div>
+  </div>
+
+  <script>
+    const bubble = document.getElementById('bubble');
+    const angleValue = document.getElementById('angle-value');
+    const angleLabel = document.getElementById('angle-label');
+    const xValue = document.getElementById('x-value');
+    const yValue = document.getElementById('y-value');
+    const calibrateBtn = document.getElementById('calibrate-btn');
+    const themeToggle = document.getElementById('theme-toggle');
+    const permissionPrompt = document.getElementById('permission-prompt');
+    const grantPermissionBtn = document.getElementById('grant-permission');
+    const statusText = document.getElementById('status-text');
+    
+    let calibrated = false;
+    let offsetX = 0;
+    let offsetY = 0;
+    let permissionGranted = false;
+
+    // Theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      themeToggle.textContent = '☀️';
+    }
+
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      themeToggle.textContent = isLight ? '☀️' : '🌙';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    };
+
+    // Request Permission (iOS 13+)
+    async function requestPermission() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && 
+          typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission === 'granted') {
+            permissionGranted = true;
+            permissionPrompt.style.display = 'none';
+            initLevel();
+          } else {
+            statusText.textContent = '❌ خاصنا الصلاحية';
+          }
+        } catch (err) {
+          statusText.textContent = '❌ خطأ في الصلاحية';
+        }
+      } else {
+        // Android or older iOS
+        permissionGranted = true;
+        initLevel();
+      }
+    }
+
+    grantPermissionBtn.onclick = requestPermission;
+
+    // Check if permission needed
+    if (typeof DeviceOrientationEvent !== 'undefined' && 
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      permissionPrompt.style.display = 'block';
+    } else {
+      permissionGranted = true;
+      initLevel();
+    }
+
+    // Initialize Level
+    function initLevel() {
+      if (!permissionGranted) return;
+      
+      window.addEventListener('deviceorientation', handleOrientation);
+      statusText.textContent = '✅ خدام - هز التلفون';
+    }
+
+    // Handle Orientation
+    function handleOrientation(event) {
+      const beta = event.beta || 0;  // X-axis: -180 to 180 (front-back tilt)
+      const gamma = event.gamma || 0; // Y-axis: -90 to 90 (left-right tilt)
+      
+      // Apply calibration offset
+      const x = (gamma - offsetX).toFixed(1);
+      const y = (beta - offsetY).toFixed(1);
+      
+      // Update display
+      xValue.textContent = x + '°';
+      yValue.textContent = y + '°';
+      
+      // Calculate bubble position (max 40% from center)
+      const maxTilt = 30;
+      const bubbleX = Math.max(-40, Math.min(40, (x / maxTilt) * 40));
+      const bubbleY = Math.max(-40, Math.min(40, (y / maxTilt) * 40));
+      
+      bubble.style.left = `calc(50% + ${bubbleX}%)`;
+      bubble.style.top = `calc(50% + ${bubbleY}%)`;
+      
+      // Calculate overall angle
+      const angle = Math.sqrt(x * x + y * y).toFixed(1);
+      angleValue.textContent = angle + '°';
+      
+      // Check if level
+      const threshold = 0.5;
+      if (Math.abs(x) < threshold && Math.abs(y) < threshold) {
+        bubble.classList.add('perfect');
+        angleValue.classList.add('perfect');
+        angleLabel.textContent = '✓ مستوي تماماً';
+        angleLabel.style.color = '#22c55e';
+        
+        // Vibrate on perfect level
+        if (navigator.vibrate) {
+          navigator.vibrate(50);
+        }
+      } else {
+        bubble.classList.remove('perfect');
+        angleValue.classList.remove('perfect');
+        angleLabel.textContent = 'مايل';
+        angleLabel.style.color = '';
+      }
+    }
+
+    // Calibrate
+    calibrateBtn.onclick = () => {
+      if (!permissionGranted) {
+        statusText.textContent = '⚠️ خاصنا الصلاحية أولاً';
+        return;
+      }
+      
+      // Get current values as offset
+      window.addEventListener('deviceorientation', function tempHandler(event) {
+        offsetX = event.gamma || 0;
+        offsetY = event.beta || 0;
+        window.removeEventListener('deviceorientation', tempHandler);
+        
+        calibrated = true;
+        calibrateBtn.textContent = '✓ تمت المعايرة';
+        calibrateBtn.classList.add('calibrated');
+        statusText.textContent = '✅ تمت المعايرة بنجاح';
+        
+        setTimeout(() => {
+          calibrateBtn.textContent = '⚖️ إعادة معايرة';
+          calibrateBtn.classList.remove('calibrated');
+        }, 2000);
+      }, { once: true });
+    };
+
+    // Cleanup
+    window.addEventListener('beforeunload', () => {
+      window.removeEventListener('deviceorientation', handleOrientation);
+    });
+  </script>
+</body>
+</html>
