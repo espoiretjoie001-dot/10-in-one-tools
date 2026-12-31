@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Scanner - UtilityX</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .scanner-container {
+      padding: 16px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    #video {
+      width: 100%;
+      border-radius: 16px;
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+    #result {
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      font-size: 12px;
+      word-break: break-all;
+      display: none;
+    }
+    body.light #result {
+      background: var(--card-light);
+      border: 1px solid var(--border-light);
+    }
+    .scan-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      font-size: 13px;
+    }
+    .back-btn {
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="app-container">
+    <header class="glass-header">
+      <button class="back-btn" onclick="location.href='../index.html'">← رجوع</button>
+      <h1>QR Scanner</h1>
+      <button id="theme-toggle">🌙</button>
+    </header>
+
+    <div class="scanner-container">
+      <video id="video" playsinline></video>
+      <button class="scan-btn" id="start-btn">شغل الكاميرا</button>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    const video = document.getElementById('video');
+    const startBtn = document.getElementById('start-btn');
+    const resultDiv = document.getElementById('result');
+    const themeToggle = document.getElementById('theme-toggle');
+    let scanning = false;
+
+    // Theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      themeToggle.textContent = '☀️';
+    }
+
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      themeToggle.textContent = isLight ? '☀️' : '🌙';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    };
+
+    // QR Scanner
+    startBtn.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: 'environment' } 
+        });
+        video.srcObject = stream;
+        video.play();
+        startBtn.textContent = 'كيقلب على QR...';
+        scanning = true;
+        scanFrame();
+      } catch (err) {
+        resultDiv.style.display = 'block';
+        resultDiv.textContent = 'خطأ: ما قدرناش نشعلو الكاميرا. تأكد من الصلاحيات.';
+      }
+    };
+
+    function scanFrame() {
+      if (!scanning) return;
+      
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      
+      if (canvas.width === 0) {
+        requestAnimationFrame(scanFrame);
+        return;
+      }
+      
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(imageData.data, imageData.width, imageData.height);
+      
+      if (code) {
+        scanning = false;
+        video.srcObject.getTracks().forEach(track => track.stop());
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `<b>النتيجة:</b><br>${code.data}<br><br><button onclick="navigator.clipboard.writeText('${code.data}')">نسخ</button> <button onclick="location.reload()">مسح آخر</button>`;
+        startBtn.textContent = 'شغل الكاميرا';
+        if (code.data.startsWith('http')) window.open(code.data, '_blank');
+      } else {
+        requestAnimationFrame(scanFrame);
+      }
+    }
+  </script>
+</body>
+</html>
