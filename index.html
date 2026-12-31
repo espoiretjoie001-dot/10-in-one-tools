@@ -3,105 +3,176 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="UtilityX - 10 أدوات مفيدة في تطبيق واحد: تلوين AR, ماسح QR, مصباح, ميزان, محول وحدات, مفكرة, بوصلة, مؤقت, مكبرة, مسطرة AR">
+  <meta name="keywords" content="أدوات, utility, AR, QR scanner, flashlight, level, converter">
+  <meta name="author" content="UtilityX">
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UtilityX - 10 أدوات في واحد">
+  <meta property="og:description" content="تطبيق أدوات مفيدة: تلوين AR, ماسح QR, مصباح, ميزان والمزيد">
+  
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="UtilityX - 10 أدوات في واحد">
+  
   <title>UtilityX - 10 أدوات في واحد</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="icons/ar-color.png">
+  <link rel="apple-touch-icon" href="icons/ar-color.png">
+  
+  <!-- Styles -->
   <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UtilityX">
 </head>
 <body>
+  <!-- Background Gradient -->
   <div class="bg-gradient"></div>
   
+  <!-- Main App Container -->
   <div class="app-container">
+    
+    <!-- Header -->
     <header class="glass-header">
       <div class="logo">
         <span class="logo-icon">⚡</span>
         <h1>UtilityX</h1>
       </div>
       <div class="header-actions">
-        <button id="theme-toggle" aria-label="تبديل الوضع">🌙</button>
-        <select id="lang-switcher" aria-label="اللغة">
-          <option value="ar">AR</option>
-          <option value="en">EN</option>
-          <option value="fr">FR</option>
+        <button id="theme-toggle" aria-label="تبديل الوضع الليلي/النهاري" title="تبديل الوضع">
+          🌙
+        </button>
+        <select id="lang-switcher" aria-label="اختيار اللغة" title="اللغة">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
         </select>
       </div>
     </header>
 
+    <!-- Tools Grid -->
     <main class="tools-grid">
-      <a href="tools/ar-color.html" class="tool-card featured">
+      
+      <!-- Tool 1: AR Color Paint -->
+      <a href="tools/ar-color.html" class="tool-card featured" data-tool="ar-color">
         <span class="badge">NEW</span>
         <div class="icon-wrapper">
-          <img src="icons/ar-color.png" alt="AR Color Paint" class="tool-icon">
+          <img src="icons/ar-color.png" alt="AR Color Paint" class="tool-icon" loading="lazy">
         </div>
         <h3 data-i18n="ar_color">AR Color Paint</h3>
+        <p data-i18n="ar_color_desc">لون الجدران بالواقع المعزز</p>
       </a>
 
-      <a href="tools/qr-scanner.html" class="tool-card">
+      <!-- Tool 2: QR Scanner -->
+      <a href="tools/qr-scanner.html" class="tool-card" data-tool="qr-scanner">
         <div class="icon-wrapper">
-          <img src="icons/qr-scanner.png" alt="QR Scanner" class="tool-icon">
+          <img src="icons/qr-scanner.png" alt="QR Scanner" class="tool-icon" loading="lazy">
         </div>
         <h3 data-i18n="qr_scanner">QR Scanner</h3>
+        <p data-i18n="qr_scanner_desc">مسح رموز QR</p>
       </a>
 
-      <a href="tools/flashlight.html" class="tool-card">
+      <!-- Tool 3: Flashlight -->
+      <a href="tools/flashlight.html" class="tool-card" data-tool="flashlight">
         <div class="icon-wrapper">
-          <img src="icons/flashlight.png" alt="Flashlight" class="tool-icon">
+          <img src="icons/flashlight.png" alt="Flashlight" class="tool-icon" loading="lazy">
         </div>
         <h3 data-i18n="flashlight">Flashlight</h3>
+        <p data-i18n="flashlight_desc">مصباح + SOS</p>
       </a>
 
-      <a href="tools/level.html" class="tool-card">
+      <!-- Tool 4: Level -->
+      <a href="tools/level.html" class="tool-card" data-tool="level">
         <div class="icon-wrapper">
-          <img src="icons/level.png" alt="Level" class="tool-icon">
+          <img src="icons/level.png" alt="Level" class="tool-icon" loading="lazy">
         </div>
         <h3 data-i18n="level">Level</h3>
+        <p data-i18n="level_desc">ميزان الماء</p>
       </a>
 
-      <a href="tools/unit-converter.html" class="tool-card">
+      <!-- Tool 5: Unit Converter -->
+      <a href="tools/unit-converter.html" class="tool-card" data-tool="converter">
         <div class="icon-wrapper">
-          <img src="icons/converter.png" alt="Unit Converter" class="tool-icon">
+          <img src="icons/converter.png" alt="Unit Converter" class="tool-icon" loading="lazy">
         </div>
         <h3 data-i18n="unit_converter">Unit Converter</h3>
+        <p data-i18n="unit_converter_desc">تحويل الوحدات</p>
       </a>
 
-      <a href="tools/notepad.html" class="tool-card">
+      <!-- Tool 6: Notepad -->
+      <a href="tools/notepad.html" class="tool-card" data-tool="notepad">
         <div class="icon-wrapper">
-          <img src="icons/notes.png" alt="Notepad" class="tool-icon">
+          <img src="icons/notes.png" alt="Notepad" class="tool-icon" loading="lazy">
         </div>
         <h3 data-i18n="notepad">Notepad</h3>
+        <p data-i18n="notepad_desc">مفكرة سريعة</p>
       </a>
 
-      <a href="tools/compass.html" class="tool-card">
+      <!-- Tool 7: Compass -->
+      <a href="tools/compass.html" class="tool-card" data-tool="compass">
         <div class="icon-wrapper">
-          <img src="icons/compass.png" alt="Compass" class="tool-icon">
+          <img src="icons/compass.png" alt="Compass" class="tool-icon" loading="lazy">
         </div>
         <h3 data-i18n="compass">Compass</h3>
+        <p data-i18n="compass_desc">بوصلة دقيقة</p>
       </a>
 
-      <a href="tools/timer.html" class="tool-card">
+      <!-- Tool 8: Timer -->
+      <a href="tools/timer.html" class="tool-card" data-tool="timer">
         <div class="icon-wrapper">
-          <img src="icons/timer.png" alt="Timer" class="tool-icon">
+          <img src="icons/timer.png" alt="Timer" class="tool-icon" loading="lazy">
         </div>
         <h3 data-i18n="timer">Timer</h3>
+        <p data-i18n="timer_desc">مؤقت و ساعة توقيت</p>
       </a>
 
-      <a href="tools/calculator.html" class="tool-card">
+      <!-- Tool 9: Magnifier -->
+      <a href="tools/magnifier.html" class="tool-card" data-tool="magnifier">
         <div class="icon-wrapper">
-          <img src="icons/calculator.png" alt="Calculator" class="tool-icon">
+          <img src="icons/magnifier.png" alt="Magnifier" class="tool-icon" loading="lazy">
         </div>
-        <h3 data-i18n="calculator">Calculator</h3>
+        <h3 data-i18n="magnifier">Magnifier</h3>
+        <p data-i18n="magnifier_desc">عدسة مكبرة</p>
       </a>
 
-      <a href="tools/weather.html" class="tool-card">
+      <!-- Tool 10: AR Ruler -->
+      <a href="tools/ar-ruler.html" class="tool-card" data-tool="ar-ruler">
         <div class="icon-wrapper">
-          <img src="icons/weather.png" alt="Weather" class="tool-icon">
+          <img src="icons/ar-ruler.png" alt="AR Ruler" class="tool-icon" loading="lazy">
         </div>
-        <h3 data-i18n="weather">Weather</h3>
+        <h3 data-i18n="ar_ruler">AR Ruler</h3>
+        <p data-i18n="ar_ruler_desc">قياس بالواقع المعزز</p>
       </a>
+
     </main>
+    
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 20px 10px; font-size: 10px; color: var(--text-muted-dark);">
+      <p>UtilityX v1.0.0 | صنع بـ ❤️</p>
+    </footer>
+    
   </div>
 
+  <!-- Scripts -->
   <script src="js/app.js"></script>
+  
+  <!-- Service Worker for PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
 </body>
 </html>
