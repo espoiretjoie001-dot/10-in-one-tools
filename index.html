@@ -2,21 +2,29 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>UtilityX - 10 Tools in 1</title>
+    <meta name="description" content="10 essential tools: AR Color Paint, QR Scanner, Flashlight, Level, Compass & more. Works offline.">
     <meta name="theme-color" content="#1a73e8">
+    
+    <!-- PWA -->
     <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    
+    <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-theme="light">
     <header>
-        <h1 id="app-title">UtilityX</h1>
+        <h1 id="app-title" data-lang="app_title">UtilityX</h1>
         <div class="header-actions">
-            <button id="theme-toggle">🌙</button>
-            <select id="lang-switcher">
+            <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+            <select id="lang-switcher" aria-label="Change language">
                 <option value="en">EN</option>
                 <option value="ar">AR</option>
                 <option value="fr">FR</option>
+                <option value="es">ES</option>
+                <option value="hi">HI</option>
             </select>
         </div>
     </header>
@@ -30,7 +38,7 @@
             <p data-lang="ar_color_desc">Try colors on your wall</p>
         </div>
 
-        <!-- Tool 2: QR -->
+        <!-- Tool 2: QR Scanner -->
         <div class="tool-card" data-tool="qr-scanner">
             <div class="icon">📷</div>
             <h3 data-lang="qr_title">QR Scanner</h3>
@@ -94,9 +102,10 @@
         </div>
     </main>
 
-    <!-- AdSense Banner بلاصتو هنا -->
+    <!-- مساحة الإعلانات - دابا خاوية حتى نكملو التطبيق -->
     <div id="ad-banner" class="ad-container"></div>
 
+    <!-- JS -->
     <script src="js/app.js"></script>
 </body>
 </html>
