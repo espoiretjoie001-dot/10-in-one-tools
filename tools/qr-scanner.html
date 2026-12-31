@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>QR Scanner - UtilityX</title>
   <link rel="stylesheet" href="../css/style.css">
   <style>
@@ -11,12 +11,88 @@
       max-width: 340px;
       margin: 0 auto;
     }
+    
+    .camera-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+    }
+    
     #video {
       width: 100%;
-      border-radius: 16px;
-      border: 2px solid var(--primary);
-      box-shadow: 0 0 20px var(--primary-glow);
+      height: 100%;
+      object-fit: cover;
     }
+    
+    /* إطار QR */
+    .scan-frame {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70%;
+      height: 70%;
+      border: 3px solid rgba(56, 189, 248, 0.8);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+    
+    .scan-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+      animation: scan 2s linear infinite;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+    
+    @keyframes scan {
+      0%, 100% { top: 0; }
+      50% { top: calc(100% - 2px); }
+    }
+    
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    
+    .btn {
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid var(--border-dark);
+      background: var(--card-dark);
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+    
+    body.light .btn {
+      background: var(--card-light);
+      color: var(--text-light);
+      border: 1px solid var(--border-light);
+    }
+    
+    .btn:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-glow);
+    }
+    
+    .btn-primary {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+    }
+    
     #result {
       margin-top: 16px;
       padding: 12px;
@@ -27,19 +103,47 @@
       word-break: break-all;
       display: none;
     }
+    
     body.light #result {
       background: var(--card-light);
       border: 1px solid var(--border-light);
     }
-    .scan-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 10px;
-      font-size: 13px;
+    
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
     }
+    
+    .result-actions button {
+      flex: 1;
+      padding: 8px;
+      font-size: 11px;
+    }
+    
+    #file-input {
+      display: none;
+    }
+    
+    .zoom-level {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+      display: none;
+    }
+    
     .back-btn {
       margin-bottom: 12px;
       font-size: 12px;
+      padding: 8px 12px;
     }
   </style>
 </head>
@@ -53,8 +157,21 @@
     </header>
 
     <div class="scanner-container">
-      <video id="video" playsinline></video>
-      <button class="scan-btn" id="start-btn">شغل الكاميرا</button>
+      <div class="camera-wrapper">
+        <video id="video" playsinline></video>
+        <div class="scan-frame">
+          <div class="scan-line"></div>
+        </div>
+        <div class="zoom-level" id="zoom-level">1x</div>
+      </div>
+      
+      <div class="controls">
+        <button class="btn btn-primary" id="start-btn">شغل الكاميرا</button>
+        <button class="btn" id="upload-btn">📁 صورة</button>
+        <button class="btn" id="flash-btn" style="display:none">🔦 فلاش</button>
+      </div>
+      
+      <input type="file" id="file-input" accept="image/*">
       <div id="result"></div>
     </div>
   </div>
@@ -63,9 +180,18 @@
   <script>
     const video = document.getElementById('video');
     const startBtn = document.getElementById('start-btn');
+    const uploadBtn = document.getElementById('upload-btn');
+    const flashBtn = document.getElementById('flash-btn');
+    const fileInput = document.getElementById('file-input');
     const resultDiv = document.getElementById('result');
     const themeToggle = document.getElementById('theme-toggle');
+    const zoomLevel = document.getElementById('zoom-level');
+    
     let scanning = false;
+    let stream = null;
+    let track = null;
+    let zoom = 1;
+    let flashOn = false;
 
     // Theme
     const savedTheme = localStorage.getItem('theme');
@@ -81,23 +207,99 @@
       localStorage.setItem('theme', isLight ? 'light' : 'dark');
     };
 
-    // QR Scanner
+    // Start Camera
     startBtn.onclick = async () => {
+      if (scanning) {
+        stopCamera();
+        return;
+      }
+      
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ 
-          video: { facingMode: 'environment' } 
+        stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            facingMode: 'environment',
+            width: { ideal: 1280 },
+            height: { ideal: 1280 }
+          } 
         });
+        
         video.srcObject = stream;
         video.play();
-        startBtn.textContent = 'كيقلب على QR...';
+        track = stream.getVideoTracks()[0];
+        
+        // Check flash support
+        const capabilities = track.getCapabilities();
+        if (capabilities.torch) {
+          flashBtn.style.display = 'block';
+        }
+        
+        // Pinch to zoom
+        if (capabilities.zoom) {
+          setupPinchZoom(track, capabilities);
+        }
+        
+        startBtn.textContent = '⏸️ إيقاف';
         scanning = true;
+        resultDiv.style.display = 'none';
         scanFrame();
+        
       } catch (err) {
-        resultDiv.style.display = 'block';
-        resultDiv.textContent = 'خطأ: ما قدرناش نشعلو الكاميرا. تأكد من الصلاحيات.';
+        showResult('خطأ: ما قدرناش نشعلو الكاميرا. تأكد من الصلاحيات.', false);
       }
     };
 
+    // Pinch to Zoom
+    function setupPinchZoom(track, capabilities) {
+      let initialDistance = 0;
+      let currentZoom = capabilities.zoom.min || 1;
+      const maxZoom = capabilities.zoom.max || 3;
+      const minZoom = capabilities.zoom.min || 1;
+      
+      video.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          initialDistance = getDistance(e.touches[0], e.touches[1]);
+        }
+      });
+      
+      video.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && track) {
+          e.preventDefault();
+          const distance = getDistance(e.touches[0], e.touches[1]);
+          const scale = distance / initialDistance;
+          const newZoom = Math.min(maxZoom, Math.max(minZoom, currentZoom * scale));
+          
+          track.applyConstraints({ advanced: [{ zoom: newZoom }] }).then(() => {
+            zoom = newZoom;
+            zoomLevel.textContent = zoom.toFixed(1) + 'x';
+            zoomLevel.style.display = 'block';
+            setTimeout(() => zoomLevel.style.display = 'none', 1000);
+          }).catch(() => {});
+        }
+      });
+      
+      video.addEventListener('touchend', () => {
+        currentZoom = zoom;
+      });
+    }
+    
+    function getDistance(touch1, touch2) {
+      const dx = touch1.clientX - touch2.clientX;
+      const dy = touch1.clientY - touch2.clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    // Flash Toggle
+    flashBtn.onclick = () => {
+      if (!track) return;
+      flashOn = !flashOn;
+      track.applyConstraints({ advanced: [{ torch: flashOn }] }).then(() => {
+        flashBtn.textContent = flashOn ? '🔦 إطفاء' : '🔦 فلاش';
+      }).catch(() => {
+        showResult('الفلاش ما خدامش فهذا الجهاز', false);
+      });
+    };
+
+    // Scan Frame
     function scanFrame() {
       if (!scanning) return;
       
@@ -112,20 +314,90 @@
       }
       
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(imageData.data, imageData.width, imageData.height);
+      
+      // Scan only center frame area
+      const frameSize = Math.min(canvas.width, canvas.height) * 0.7;
+      const x = (canvas.width - frameSize) / 2;
+      const y = (canvas.height - frameSize) / 2;
+      const imageData = ctx.getImageData(x, y, frameSize, frameSize);
+      
+      const code = jsQR(imageData.data, frameSize, frameSize);
       
       if (code) {
-        scanning = false;
-        video.srcObject.getTracks().forEach(track => track.stop());
-        resultDiv.style.display = 'block';
-        resultDiv.innerHTML = `<b>النتيجة:</b><br>${code.data}<br><br><button onclick="navigator.clipboard.writeText('${code.data}')">نسخ</button> <button onclick="location.reload()">مسح آخر</button>`;
-        startBtn.textContent = 'شغل الكاميرا';
-        if (code.data.startsWith('http')) window.open(code.data, '_blank');
+        stopCamera();
+        showResult(code.data, true);
       } else {
         requestAnimationFrame(scanFrame);
       }
     }
+
+    // Upload Image
+    uploadBtn.onclick = () => fileInput.click();
+    
+    fileInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imageData.data, canvas.width, canvas.height);
+          
+          if (code) {
+            showResult(code.data, true);
+          } else {
+            showResult('ما لقيناش QR Code فالصورة', false);
+          }
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Stop Camera
+    function stopCamera() {
+      scanning = false;
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+        track = null;
+      }
+      video.srcObject = null;
+      startBtn.textContent = 'شغل الكاميرا';
+      flashBtn.style.display = 'none';
+      flashOn = false;
+    }
+
+    // Show Result
+    function showResult(data, success) {
+      resultDiv.style.display = 'block';
+      if (success) {
+        const isUrl = data.startsWith('http://') || data.startsWith('https://');
+        resultDiv.innerHTML = `
+          <b>✅ النتيجة:</b><br>
+          <div style="margin: 8px 0; padding: 8px; background: rgba(56,189,248,0.1); border-radius: 8px;">${data}</div>
+          <div class="result-actions">
+            <button onclick="navigator.clipboard.writeText('${data.replace(/'/g, "\\'")}'); this.textContent='✓ تم النسخ'">📋 نسخ</button>
+            ${isUrl ? `<button onclick="window.open('${data}', '_blank')">🔗 فتح</button>` : ''}
+            <button onclick="location.reload()">🔄 مسح آخر</button>
+          </div>
+        `;
+        if (isUrl) window.open(data, '_blank');
+      } else {
+        resultDiv.innerHTML = `<b>❌ ${data}</b>`;
+      }
+    }
+
+    // Cleanup on page leave
+    window.addEventListener('beforeunload', stopCamera);
   </script>
 </body>
 </html>
