@@ -3,74 +3,123 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Level - UtilityX</title>
+  <title>Level Pro - UtilityX</title>
   <link rel="stylesheet" href="../css/style.css">
   <style>
     .level-container {
       padding: 16px;
-      max-width: 340px;
+      max-width: 360px;
       margin: 0 auto;
     }
     
-    .level-display {
-      width: 100%;
-      aspect-ratio: 1;
-      background: var(--card-dark);
-      border: 2px solid var(--border-dark);
-      border-radius: 20px;
-      position: relative;
-      overflow: hidden;
+    /* Mode Selector */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 16px;
+      background: var(--card-dark);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border-dark);
     }
     
-    body.light .level-display {
+    body.light .mode-tabs {
       background: var(--card-light);
       border-color: var(--border-light);
     }
     
+    .mode-tab {
+      padding: 10px 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-dark);
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+    
+    body.light .mode-tab {
+      color: var(--text-light);
+    }
+    
+    .mode-tab.active {
+      background: var(--primary);
+      color: #0f172a;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);
+    }
+    
+    /* Level Display */
+    .level-display {
+      width: 100%;
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, var(--card-dark) 0%, rgba(30, 41, 59, 0.8) 100%);
+      border: 2px solid var(--border-dark);
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    
+    body.light .level-display {
+      background: linear-gradient(135deg, var(--card-light) 0%, rgba(241, 245, 249, 0.8) 100%);
+      border-color: var(--border-light);
+    }
+    
+    /* Bubble Mode */
     .bubble-container {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 80%;
-      height: 80%;
+      width: 85%;
+      height: 85%;
       transform: translate(-50%, -50%);
-      border: 3px solid rgba(56, 189, 248, 0.3);
+      border: 3px solid rgba(56, 189, 248, 0.2);
       border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.05) 0%, transparent 70%);
     }
     
     .bubble {
       position: absolute;
-      width: 40px;
-      height: 40px;
+      width: 50px;
+      height: 50px;
       background: radial-gradient(circle at 30% 30%, #7dd3fc, #0ea5e9);
-      border: 2px solid #0284c7;
+      border: 3px solid #0284c7;
       border-radius: 50%;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      transition: all 0.1s ease-out;
-      box-shadow: 0 0 20px rgba(14, 165, 233, 0.6), inset 0 0 10px rgba(255,255,255,0.5);
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 30px rgba(14, 165, 233, 0.8), 
+                  0 0 60px rgba(14, 165, 233, 0.4),
+                  inset 0 0 15px rgba(255,255,255,0.6),
+                  inset 0 -5px 10px rgba(0,0,0,0.2);
     }
     
     .bubble.perfect {
       background: radial-gradient(circle at 30% 30%, #86efac, #22c55e);
       border-color: #16a34a;
-      box-shadow: 0 0 30px rgba(34, 197, 94, 0.8), inset 0 0 10px rgba(255,255,255,0.5);
-      animation: pulse 0.5s ease-in-out;
+      box-shadow: 0 0 40px rgba(34, 197, 94, 1), 
+                  0 0 80px rgba(34, 197, 94, 0.6),
+                  inset 0 0 15px rgba(255,255,255,0.6);
+      animation: perfect-pulse 0.6s ease-in-out;
     }
     
-    @keyframes pulse {
+    @keyframes perfect-pulse {
       0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -50%) scale(1.2); }
+      50% { transform: translate(-50%, -50%) scale(1.3); }
     }
     
     .crosshair {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 60%;
-      height: 60%;
+      width: 70%;
+      height: 70%;
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
@@ -79,7 +128,7 @@
     .crosshair::after {
       content: '';
       position: absolute;
-      background: rgba(56, 189, 248, 0.4);
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.6), transparent);
     }
     
     .crosshair::before {
@@ -94,32 +143,136 @@
       height: 100%;
       left: 50%;
       top: 0;
+      background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.6), transparent);
     }
     
     .center-dot {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 8px;
-      height: 8px;
-      background: #ef4444;
+      width: 12px;
+      height: 12px;
+      background: radial-gradient(circle, #ef4444, #dc2626);
+      border: 2px solid #fff;
       border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 1), 0 0 40px rgba(239, 68, 68, 0.5);
+      z-index: 10;
+    }
+    
+    /* Horizontal Level */
+    .h-level {
+      position: absolute;
+      top: 50%;
+      left: 10%;
+      right: 10%;
+      height: 60px;
+      transform: translateY(-50%);
+      background: rgba(56, 189, 248, 0.1);
+      border: 2px solid rgba(56, 189, 248, 0.3);
+      border-radius: 30px;
+      overflow: hidden;
+    }
+    
+    .h-bubble {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0ea5e9);
+      border: 3px solid #0284c7;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 30px rgba(14, 165, 233, 0.8), inset 0 0 15px rgba(255,255,255,0.6);
+    }
+    
+    .h-bubble.perfect {
+      background: radial-gradient(circle at 30% 30%, #86efac, #22c55e);
+      border-color: #16a34a;
+      box-shadow: 0 0 40px rgba(34, 197, 94, 1);
+    }
+    
+    .h-marks {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2px;
+      height: 100%;
+      background: #ef4444;
       transform: translate(-50%, -50%);
       box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
     }
     
+    /* Vertical Level */
+    .v-level {
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      bottom: 10%;
+      width: 60px;
+      transform: translateX(-50%);
+      background: rgba(56, 189, 248, 0.1);
+      border: 2px solid rgba(56, 189, 248, 0.3);
+      border-radius: 30px;
+      overflow: hidden;
+    }
+    
+    .v-bubble {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0ea5e9);
+      border: 3px solid #0284c7;
+      border-radius: 50%;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 30px rgba(14, 165, 233, 0.8), inset 0 0 15px rgba(255,255,255,0.6);
+    }
+    
+    .v-bubble.perfect {
+      background: radial-gradient(circle at 30% 30%, #86efac, #22c55e);
+      border-color: #16a34a;
+      box-shadow: 0 0 40px rgba(34, 197, 94, 1);
+    }
+    
+    .v-marks {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: 2px;
+      width: 100%;
+      background: #ef4444;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+    }
+    
+    /* Angle Display */
     .angle-display {
       text-align: center;
-      margin: 16px 0;
+      margin: 20px 0;
+      padding: 16px;
+      background: var(--card-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+    }
+    
+    body.light .angle-display {
+      background: var(--card-light);
+      border-color: var(--border-light);
     }
     
     .angle-value {
-      font-size: 48px;
+      font-size: 56px;
       font-weight: 900;
       background: linear-gradient(135deg, var(--primary), var(--accent));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      line-height: 1;
     }
     
     .angle-value.perfect {
@@ -127,27 +280,41 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      animation: angle-glow 0.6s ease-in-out;
+    }
+    
+    @keyframes angle-glow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.5); }
     }
     
     .angle-label {
-      font-size: 12px;
-      opacity: 0.7;
-      margin-top: 4px;
+      font-size: 13px;
+      opacity: 0.8;
+      margin-top: 8px;
+      font-weight: 600;
     }
     
+    .angle-label.perfect {
+      color: #22c55e;
+      font-weight: 800;
+    }
+    
+    /* Axis Display */
     .axis-display {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
       margin-top: 16px;
     }
     
     .axis-card {
       background: var(--card-dark);
       border: 1px solid var(--border-dark);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 14px;
       text-align: center;
+      transition: all 0.3s;
     }
     
     body.light .axis-card {
@@ -155,24 +322,34 @@
       border-color: var(--border-light);
     }
     
+    .axis-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    
     .axis-label {
       font-size: 11px;
       opacity: 0.7;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+      font-weight: 600;
     }
     
     .axis-value {
-      font-size: 24px;
-      font-weight: 800;
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
     
     .calibrate-btn {
       width: 100%;
-      padding: 12px;
+      padding: 14px;
       margin-top: 16px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border-dark);
       background: var(--card-dark);
       color: var(--text-dark);
@@ -188,32 +365,35 @@
     
     .calibrate-btn:hover {
       border-color: var(--primary);
+      transform: translateY(-2px);
     }
     
     .calibrate-btn.calibrated {
-      background: var(--primary);
-      color: #0f172a;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
       border: none;
+      box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
     }
     
     .permission-prompt {
       text-align: center;
-      padding: 20px;
-      background: rgba(56, 189, 248, 0.1);
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(167, 139, 250, 0.1));
       border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 12px;
+      border-radius: 16px;
       margin: 16px 0;
     }
     
     .permission-prompt button {
-      margin-top: 10px;
-      padding: 10px 20px;
-      background: var(--primary);
+      margin-top: 12px;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #0f172a;
       border: none;
-      border-radius: 8px;
-      font-weight: 700;
+      border-radius: 10px;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
     }
     
     .back-btn {
@@ -224,9 +404,14 @@
     
     .status-text {
       text-align: center;
-      font-size: 11px;
-      margin-top: 10px;
-      opacity: 0.7;
+      font-size: 12px;
+      margin-top: 12px;
+      opacity: 0.8;
+      font-weight: 600;
+    }
+    
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
@@ -235,7 +420,7 @@
   <div class="app-container">
     <header class="glass-header">
       <button class="back-btn" onclick="location.href='../index.html'">← رجوع</button>
-      <h1>Level</h1>
+      <h1>Level Pro</h1>
       <button id="theme-toggle">🌙</button>
     </header>
 
@@ -245,19 +430,48 @@
         <button id="grant-permission">موافق</button>
       </div>
       
-      <div class="level-display">
-        <div class="bubble-container">
-          <div class="crosshair"></div>
-          <div class="center-dot"></div>
-          <div class="bubble" id="bubble"></div>
+      <!-- Mode Tabs -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="bubble">🫧 فقاعة</button>
+        <button class="mode-tab" data-mode="horizontal">↔️ أفقي</button>
+        <button class="mode-tab" data-mode="vertical">↕️ عمودي</button>
+      </div>
+      
+      <!-- Level Display -->
+      <div class="level-display" id="level-display">
+        <!-- Bubble Mode -->
+        <div id="bubble-mode">
+          <div class="bubble-container">
+            <div class="crosshair"></div>
+            <div class="center-dot"></div>
+            <div class="bubble" id="bubble"></div>
+          </div>
+        </div>
+        
+        <!-- Horizontal Mode -->
+        <div id="horizontal-mode" class="hidden">
+          <div class="h-level">
+            <div class="h-marks"></div>
+            <div class="h-bubble" id="h-bubble"></div>
+          </div>
+        </div>
+        
+        <!-- Vertical Mode -->
+        <div id="vertical-mode" class="hidden">
+          <div class="v-level">
+            <div class="v-marks"></div>
+            <div class="v-bubble" id="v-bubble"></div>
+          </div>
         </div>
       </div>
       
+      <!-- Angle Display -->
       <div class="angle-display">
         <div class="angle-value" id="angle-value">0.0°</div>
         <div class="angle-label" id="angle-label">مستوي</div>
       </div>
       
+      <!-- Axis Display -->
       <div class="axis-display">
         <div class="axis-card">
           <div class="axis-label">X - أفقي</div>
@@ -277,6 +491,8 @@
 
   <script>
     const bubble = document.getElementById('bubble');
+    const hBubble = document.getElementById('h-bubble');
+    const vBubble = document.getElementById('v-bubble');
     const angleValue = document.getElementById('angle-value');
     const angleLabel = document.getElementById('angle-label');
     const xValue = document.getElementById('x-value');
@@ -286,7 +502,9 @@
     const permissionPrompt = document.getElementById('permission-prompt');
     const grantPermissionBtn = document.getElementById('grant-permission');
     const statusText = document.getElementById('status-text');
+    const modeTabs = document.querySelectorAll('.mode-tab');
     
+    let currentMode = 'bubble';
     let calibrated = false;
     let offsetX = 0;
     let offsetY = 0;
@@ -306,7 +524,28 @@
       localStorage.setItem('theme', isLight ? 'light' : 'dark');
     };
 
-    // Request Permission (iOS 13+)
+    // Mode Switching
+    modeTabs.forEach(tab => {
+      tab.onclick = () => {
+        modeTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentMode = tab.dataset.mode;
+        
+        document.getElementById('bubble-mode').classList.add('hidden');
+        document.getElementById('horizontal-mode').classList.add('hidden');
+        document.getElementById('vertical-mode').classList.add('hidden');
+        
+        if (currentMode === 'bubble') {
+          document.getElementById('bubble-mode').classList.remove('hidden');
+        } else if (currentMode === 'horizontal') {
+          document.getElementById('horizontal-mode').classList.remove('hidden');
+        } else if (currentMode === 'vertical') {
+          document.getElementById('vertical-mode').classList.remove('hidden');
+        }
+      };
+    });
+
+    // Request Permission
     async function requestPermission() {
       if (typeof DeviceOrientationEvent !== 'undefined' && 
           typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -323,7 +562,6 @@
           statusText.textContent = '❌ خطأ في الصلاحية';
         }
       } else {
-        // Android or older iOS
         permissionGranted = true;
         initLevel();
       }
@@ -331,7 +569,6 @@
 
     grantPermissionBtn.onclick = requestPermission;
 
-    // Check if permission needed
     if (typeof DeviceOrientationEvent !== 'undefined' && 
         typeof DeviceOrientationEvent.requestPermission === 'function') {
       permissionPrompt.style.display = 'block';
@@ -340,67 +577,86 @@
       initLevel();
     }
 
-    // Initialize Level
     function initLevel() {
       if (!permissionGranted) return;
-      
       window.addEventListener('deviceorientation', handleOrientation);
       statusText.textContent = '✅ خدام - هز التلفون';
     }
 
-    // Handle Orientation
     function handleOrientation(event) {
-      const beta = event.beta || 0;  // X-axis: -180 to 180 (front-back tilt)
-      const gamma = event.gamma || 0; // Y-axis: -90 to 90 (left-right tilt)
+      const beta = event.beta || 0;
+      const gamma = event.gamma || 0;
       
-      // Apply calibration offset
       const x = (gamma - offsetX).toFixed(1);
       const y = (beta - offsetY).toFixed(1);
       
-      // Update display
       xValue.textContent = x + '°';
       yValue.textContent = y + '°';
       
-      // Calculate bubble position (max 40% from center)
-      const maxTilt = 30;
-      const bubbleX = Math.max(-40, Math.min(40, (x / maxTilt) * 40));
-      const bubbleY = Math.max(-40, Math.min(40, (y / maxTilt) * 40));
-      
-      bubble.style.left = `calc(50% + ${bubbleX}%)`;
-      bubble.style.top = `calc(50% + ${bubbleY}%)`;
-      
-      // Calculate overall angle
       const angle = Math.sqrt(x * x + y * y).toFixed(1);
       angleValue.textContent = angle + '°';
       
-      // Check if level
       const threshold = 0.5;
-      if (Math.abs(x) < threshold && Math.abs(y) < threshold) {
-        bubble.classList.add('perfect');
-        angleValue.classList.add('perfect');
-        angleLabel.textContent = '✓ مستوي تماماً';
-        angleLabel.style.color = '#22c55e';
+      const isPerfect = Math.abs(x) < threshold && Math.abs(y) < threshold;
+      
+      // Update displays based on mode
+      if (currentMode === 'bubble') {
+        const maxTilt = 30;
+        const bubbleX = Math.max(-42, Math.min(42, (x / maxTilt) * 42));
+        const bubbleY = Math.max(-42, Math.min(42, (y / maxTilt) * 42));
         
-        // Vibrate on perfect level
-        if (navigator.vibrate) {
-          navigator.vibrate(50);
+        bubble.style.left = `calc(50% + ${bubbleX}%)`;
+        bubble.style.top = `calc(50% + ${bubbleY}%)`;
+        
+        if (isPerfect) {
+          bubble.classList.add('perfect');
+          angleValue.classList.add('perfect');
+          angleLabel.textContent = '✓ مستوي تماماً';
+          angleLabel.classList.add('perfect');
+          if (navigator.vibrate) navigator.vibrate(50);
+        } else {
+          bubble.classList.remove('perfect');
+          angleValue.classList.remove('perfect');
+          angleLabel.textContent = 'مايل';
+          angleLabel.classList.remove('perfect');
         }
-      } else {
-        bubble.classList.remove('perfect');
-        angleValue.classList.remove('perfect');
-        angleLabel.textContent = 'مايل';
-        angleLabel.style.color = '';
+      } else if (currentMode === 'horizontal') {
+        const maxTilt = 30;
+        const posX = Math.max(-45, Math.min(45, (x / maxTilt) * 45));
+        hBubble.style.left = `calc(50% + ${posX}%)`;
+        
+        if (Math.abs(x) < threshold) {
+          hBubble.classList.add('perfect');
+          angleLabel.textContent = '✓ أفقي تماماً';
+          angleLabel.classList.add('perfect');
+        } else {
+          hBubble.classList.remove('perfect');
+          angleLabel.textContent = 'مايل';
+          angleLabel.classList.remove('perfect');
+        }
+      } else if (currentMode === 'vertical') {
+        const maxTilt = 30;
+        const posY = Math.max(-45, Math.min(45, (y / maxTilt) * 45));
+        vBubble.style.top = `calc(50% + ${posY}%)`;
+        
+        if (Math.abs(y) < threshold) {
+          vBubble.classList.add('perfect');
+          angleLabel.textContent = '✓ عمودي تماماً';
+          angleLabel.classList.add('perfect');
+        } else {
+          vBubble.classList.remove('perfect');
+          angleLabel.textContent = 'مايل';
+          angleLabel.classList.remove('perfect');
+        }
       }
     }
 
-    // Calibrate
     calibrateBtn.onclick = () => {
       if (!permissionGranted) {
         statusText.textContent = '⚠️ خاصنا الصلاحية أولاً';
         return;
       }
       
-      // Get current values as offset
       window.addEventListener('deviceorientation', function tempHandler(event) {
         offsetX = event.gamma || 0;
         offsetY = event.beta || 0;
@@ -418,7 +674,6 @@
       }, { once: true });
     };
 
-    // Cleanup
     window.addEventListener('beforeunload', () => {
       window.removeEventListener('deviceorientation', handleOrientation);
     });
